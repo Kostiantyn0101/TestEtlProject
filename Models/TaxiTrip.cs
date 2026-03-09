@@ -12,7 +12,7 @@ namespace TestEtlProject.Models
 
         [Name("passenger_count")]
         [Optional] 
-        public int? PassengerCount { get; set; }
+        public int? PassengerCount { get; set; }  // Thought about 0 as a valid value, but it can be a data error, so I prefer to use nullable int
 
         [Name("trip_distance")]
         public float TripDistance { get; set; }
