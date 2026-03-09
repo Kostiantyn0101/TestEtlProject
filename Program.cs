@@ -9,33 +9,12 @@ string csvPath = "D:\\developing\\test\\TestEtlProject";
 string readFile = "sample-cab-data.csv";
 string writeFile = "duplicates.csv";
 
-Console.WriteLine("Start processing data...");
-
-var transformer = new DataTransformer();
-var dbService = new DatabaseService(connectionString);
-var seenKeys = new HashSet<(DateTime, DateTime, int?)>();
-var validRecords = new List<TaxiTrip>();
-var duplicates = new List<TaxiTrip>();
-
-using var reader = new StreamReader(Path.Combine(csvPath, readFile));
-using var csv = new CsvReader(reader, CultureInfo.InvariantCulture);
+try
 {
-    foreach (var record in csv.GetRecords<TaxiTrip>())
-    {
-        transformer.Transform(record);
-        var key = (record.PickupDatetime, record.DropoffDatetime, record.PassengerCount);
-
-        if (!seenKeys.Add(key)) duplicates.Add(record);
-        else validRecords.Add(record);
-    }
+    var processor = new EtlProcessor(connectionString);
+    processor.Run(Path.Combine(csvPath, readFile), Path.Combine(csvPath, writeFile));
 }
-
-if (duplicates.Any())
+catch (Exception ex)
 {
-    using var writer = new StreamWriter(Path.Combine(csvPath, writeFile));
-    using var csvW = new CsvWriter(writer, CultureInfo.InvariantCulture);
-    csvW.WriteRecords(duplicates);
+    Console.WriteLine($"An error occurred: {ex.Message}");
 }
-
-dbService.BulkInsert(validRecords);
-Console.WriteLine($"Sucsess! Add: {validRecords.Count}, Dublicates: {duplicates.Count}");
